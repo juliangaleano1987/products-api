@@ -1,9 +1,10 @@
 @startuml
 
-class Product {
+abstract class Product {
   - id : Long
   - name : String
   - price : double
+  + {abstract} getSumary() : String
   + getId() : Long
   + getName() : String
   + getPrice() : double
@@ -12,6 +13,10 @@ class Product {
   + setPrice(price : double) : void
 }
 
+ interface Discountable {
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
 
 class ProductService {
   - products : List<Product>
@@ -21,6 +26,7 @@ class ProductService {
   + addProduct(product : Product) : Product
   + deleteProduct(id : Long) : void
   + findByName(name : String) : List<Product>
+  + getAllSummaries() : List<String>
 }
 
 
@@ -31,10 +37,17 @@ class ProductController {
   + addProduct(product : Product) : Product
   + deleteProduct(id : Long) : void
   + search(name : String) : List<Product>
+  + getAllSummaries() : List<String>
 }
 
 ProductController ..> ProductService
 ProductService --> Product
+
+Product <|-- DigitalProduct
+Product <|-- PhysicalProduct
+
+Discountable <|.. DigitalProduct
+Discountable <|.. PhysicalProduct
 
 
 

@@ -22,10 +22,27 @@ public class ProductService {
          5.5
         ));
 
+        products.add(new PhysicalProduct(
+                2L,
+                "Laptop",
+                899.99,
+                2.5,
+                "35 x 25 x 2 cm"
+        ));
+
     }
 
     public List<Product> getAllProducts () {
         return products;
+    }
+
+    public List<String> getAllSummaries() {
+        List<String> summaries = new ArrayList<>();
+
+        for (Product p : products) {
+            summaries.add(p.getSummary());
+        }
+        return summaries;
     }
 
     public Optional<Product> getProductById (Long id) {
