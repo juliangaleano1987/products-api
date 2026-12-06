@@ -9,8 +9,14 @@ import java.util.List;
 @RequestMapping("/products")
 
 public class ProductController {
-    @Autowired
-    private ProductService productService;
+
+    private final ProductService productService;
+
+    public ProductController(ProductService productService) {
+        this.productService = productService;
+    }
+
+
 
     @GetMapping
     public List<Product> getAllProducts() {
@@ -25,7 +31,7 @@ public class ProductController {
 
     @GetMapping("/{id}")
     public Product getProductById(@PathVariable Long id) {
-        return productService.getProductById(id).orElse(null);
+        return productService.getProductById(id);
     }
 
     // Temporary fix: JSON cannot instantiate an abstract Product.
@@ -36,11 +42,13 @@ public class ProductController {
 
     @DeleteMapping("/{id}")
     public void deleteProduct(@PathVariable Long id) {
+
         productService.deleteProduct(id);
     }
 
     @GetMapping("/search")
     public List<Product> search(@RequestParam String name) {
+
         return productService.findByName(name);
     }
 
