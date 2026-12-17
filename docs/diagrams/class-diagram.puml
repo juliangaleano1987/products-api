@@ -1,0 +1,112 @@
+@startuml
+
+abstract class Product {
+  - id : Long
+  - name : String
+  - price : double
+  + Product(id : Long, name : String, price : double)
+  + {abstract} getSummary() : String
+  + getId() : Long
+  + getName() : String
+  + getPrice() : double
+  + setId(id : Long) : void
+  + setName(name : String) : void
+  + setPrice(price : double) : void
+}
+
+class DigitalProduct {
+  - downloadUrl : String
+  - fileSizeMB : double
+  - discountedPrice : double
+  + DigitalProduct(id : Long, name : String, price : double, downloadUrl : String, fileSizeMB : double)
+  + getDownloadUrl() : String
+  + getFileSizeMB() : double
+  + getSummary() : String
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
+
+class PhysicalProduct {
+  - discountedPrice : double
+  - weightKg : double
+  - dimensions : String
+  + PhysicalProduct(id : Long, name : String, price : double)
+  + PhysicalProduct(id : Long, name : String, price : double, weightKg : double, dimensions : String)
+  + getWeightKg() : double
+  + getDimensions() : String
+  + getSummary() : String
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
+
+ interface Discountable {
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
+
+class ProductService {
+  - repository : ProductRepository
+  + getAllProducts() : List<Product>
+  + getProductById(id : Long) : Product
+  + addProduct(product : Product) : Product
+  + deleteProduct(id : Long) : void
+  + findByName(name : String) : List<Product>
+  + getAllSummaries() : List<String>
+}
+
+
+class ProductController {
+  - productService : ProductService
+  + ProductController(productService : ProductService)
+  + getAllProducts() : List<Product>
+  + getProductById(id : Long) : Product
+  + addProduct(product : DigitalProduct) : Product
+  + deleteProduct(id : Long) : void
+  + search(name : String) : List<Product>
+  + getAllSummaries() : List<String>
+}
+
+ProductController --> ProductService
+ProductService ..> Product
+
+Product <|-- DigitalProduct
+Product <|-- PhysicalProduct
+
+Discountable <|.. DigitalProduct
+Discountable <|.. PhysicalProduct
+
+interface ProductRepository {
+    + findAll() : List<Product>
+    + findById(id : Long) : Optional<Product>
+    + save(product : Product) : Product
+    + delete(id : Long) : void
+}
+
+class InMemoryProductRepository {
+        - store : Map<Long, Product>
+        - nextId : Long
+        + InMemoryProductRepository()
+        + findAll() : List<Product>
+        + findById(id : Long) : Optional<Product>
+        + save(product : Product) : Product
+        + delete(id : Long) : void
+}
+
+ProductRepository <|.. InMemoryProductRepository
+ProductService --> ProductRepository
+
+class GlobalExceptionHandler {
+  + handleNotFound(ex : ProductNotFoundException) : ResponseEntity<ErrorResponse>
+}
+
+class ProductNotFoundException {
+  + ProductNotFoundException(id : Long)
+}
+
+class RuntimeException
+
+RuntimeException <|-- ProductNotFoundException
+ProductService ..> ProductNotFoundException : throws
+GlobalExceptionHandler ..> ProductNotFoundException : handles
+
+@enduml
